@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XOXO Roleplay · City Card Maker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#C9A86C;--gold-l:#E8C97A;--gold-d:#A68A50;--bg:#060B12;--surface:#0A1018;--surface2:#0F1620;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:#E8ECF2;min-height:100vh;background-image:radial-gradient(ellipse 80% 50% at 20% 10%,rgba(30,60,120,.22) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 90%,rgba(10,20,40,.35) 0%,transparent 60%);}
+.topbar{position:sticky;top:0;z-index:100;background:rgba(6,11,18,.96);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.06);padding:0 32px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+.logo-wrap{display:flex;align-items:center;gap:14px;}
+.logo-badge{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Cinzel',serif;font-size:13px;font-weight:700;color:#06090F;box-shadow:0 0 20px rgba(201,168,108,.35);flex-shrink:0;}
+.logo-text{font-family:'Cinzel',serif;font-size:18px;font-weight:700;color:#fff;letter-spacing:2px;}
+.logo-text em{font-style:italic;color:var(--gold-l);}
+.logo-sub{font-size:9px;letter-spacing:3.5px;text-transform:uppercase;color:rgba(255,255,255,.2);margin-top:1px;}
+.topbar-actions{display:flex;gap:8px;}
+.btn{font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:9px 22px;border-radius:8px;cursor:pointer;border:none;transition:all .2s;}
+.btn-gold{background:linear-gradient(135deg,var(--gold-d),var(--gold),var(--gold-l));color:#06090F;}
+.btn-gold:hover{filter:brightness(1.12);box-shadow:0 4px 22px rgba(201,168,108,.4);}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.45);}
+.btn-outline:hover{border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.8);}
+.btn-sm{padding:7px 16px;font-size:10px;}
+.btn-full{width:100%;padding:11px;}
+.wrap{display:grid;grid-template-columns:400px 1fr;min-height:calc(100vh - 64px);}
+.form-panel{background:rgba(8,13,20,.9);border-right:1px solid rgba(255,255,255,.05);padding:28px 22px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;}
+.panel-title{font-family:'Cinzel',serif;font-size:10px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.18);padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.05);}
+.section-sep{font-size:7.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.12);padding:4px 0 2px;border-top:1px solid rgba(255,255,255,.04);margin-top:2px;}
+.mf{display:flex;flex-direction:column;gap:5px;}
+.mf label{font-size:8px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.22);}
+.mf input,.mf select,.mf textarea{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:8px;color:#E8ECF2;font-family:'Rajdhani',sans-serif;font-size:14px;padding:10px 13px;outline:none;transition:border-color .15s;width:100%;}
+.mf input:focus,.mf select:focus,.mf textarea:focus{border-color:rgba(201,168,108,.4);box-shadow:0 0 0 3px rgba(201,168,108,.05);}
+.mf select option,.mf select optgroup{background:#0A1018;}
+.mg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.dept-row{position:relative;}
+.dept-dot{width:9px;height:9px;border-radius:50%;position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;transition:all .25s;}
+select.dept-sel{padding-left:28px !important;}
+/* Theme swatches row */
+.theme-row{display:flex;gap:7px;flex-wrap:wrap;}
+.t-swatch{width:32px;height:32px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:all .18s;position:relative;flex-shrink:0;}
+.t-swatch:hover{transform:scale(1.12);}
+.t-swatch.active{border-color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.4),0 4px 14px rgba(0,0,0,.4);}
+.t-swatch::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#1A2030;color:#E8ECF2;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:600;letter-spacing:1px;white-space:nowrap;padding:4px 8px;border-radius:5px;pointer-events:none;opacity:0;transition:opacity .15s;}
+.t-swatch:hover::after{opacity:1;}
+/* Photo upload */
+.photo-zone{border-radius:12px;overflow:hidden;position:relative;border:1.5px dashed rgba(255,255,255,.1);background:rgba(255,255,255,.02);transition:border-color .2s;cursor:pointer;}
+.photo-zone:hover{border-color:rgba(201,168,108,.4);}
+.photo-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:5;}
+.pz-ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:22px;pointer-events:none;}
+.pz-icon{font-size:26px;opacity:.22;}
+.pz-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.16);font-weight:600;}
+.pz-hint{font-size:7.5px;color:rgba(255,255,255,.08);letter-spacing:1.5px;text-transform:uppercase;}
+.pz-img{display:none;width:100%;height:180px;object-fit:cover;object-position:top center;}
+.pz-change{display:none;position:absolute;bottom:8px;right:8px;z-index:6;background:rgba(0,0,0,.72);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.6);font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:5px 11px;border-radius:6px;cursor:pointer;}
+.pz-change:hover{background:rgba(0,0,0,.9);color:#fff;}
+/* Bio box */
+.bio-box{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:13px 14px;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:rgba(255,255,255,.32);line-height:1.8;transition:border-color .25s,color .25s;position:relative;}
+.bio-box.live{border-color:rgba(201,168,108,.14);color:rgba(255,255,255,.5);}
+.bio-label{font-family:'Rajdhani',sans-serif;font-style:normal;font-size:7px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,.14);display:block;margin-bottom:7px;}
+.bio-rephrase{position:absolute;top:10px;right:10px;background:rgba(201,168,108,.1);border:1px solid rgba(201,168,108,.2);color:rgba(201,168,108,.6);font-family:'Rajdhani',sans-serif;font-size:8px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:4px 10px;border-radius:6px;cursor:pointer;transition:all .15s;}
+.bio-rephrase:hover{background:rgba(201,168,108,.18);color:var(--gold);}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:2px;}
+/* Preview */
+.preview-panel{display:flex;align-items:center;justify-content:center;padding:40px 32px;}
+.card-outer{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.card-hint{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.1);}
+/* ══ CARD — redesigned ══ */
+.xcard{
+  position:relative;border-radius:28px;overflow:hidden;width:340px;
+  transition:box-shadow .35s,transform .35s;
+  cursor:default;
+}
+.xcard:hover{transform:translateY(-6px) scale(1.015);}
+
+/* glass sheen */
+.xcard::before{
+  content:'';position:absolute;inset:0;z-index:20;border-radius:28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 25%,transparent 55%);
+  pointer-events:none;
+}
+/* accent border glow */
+.xcard::after{
+  content:'';position:absolute;inset:0;z-index:19;border-radius:28px;
+  border:1px solid rgba(255,255,255,.07);pointer-events:none;
+}
+
+/* ── Photo ── */
+.xc-photo{width:100%;height:300px;position:relative;overflow:hidden;flex-shrink:0;}
+.xc-photo img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block;transition:transform .5s ease;}
+.xcard:hover .xc-photo img{transform:scale(1.04);}
+.xc-nophoto{
+  width:100%;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;transition:background .3s;
+}
+.xc-initial{
+  font-family:'Cinzel',serif;font-size:120px;font-weight:900;line-height:1;
+  transition:all .3s;letter-spacing:-4px;
+}
+.xc-nolabel{font-size:8px;font-weight:700;letter-spacing:5px;text-transform:uppercase;opacity:.25;}
+
+/* photo bottom fade */
+.xc-photo-fade{position:absolute;bottom:0;left:0;right:0;height:140px;pointer-events:none;z-index:2;}
+
+/* badges — stacked top-right */
+.xc-badge{
+  position:absolute;top:16px;right:16px;z-index:8;
+  font-family:'Rajdhani',sans-serif;font-size:10px;font-weight:700;
+  letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 14px;border-radius:30px;
+  backdrop-filter:blur(8px);
+  transition:all .3s;
+}
+/* XOXO watermark bottom-left of photo */
+.xc-wm{
+  position:absolute;bottom:148px;left:18px;z-index:5;
+  font-family:'Cinzel',serif;font-size:8px;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;
+  color:rgba(255,255,255,.28);
+  text-shadow:0 1px 4px rgba(0,0,0,.6);
+}
+
+/* ── Body ── */
+.xc-body{
+  padding:4px 24px 22px;
+  text-align:center;position:relative;z-index:3;
+  transition:background .3s;
+}
+/* name sits over the photo fade — slightly pull up */
+.xc-name{
+  font-family:'Cinzel',serif;font-size:24px;font-weight:700;
+  letter-spacing:.5px;line-height:1.2;
+  margin-bottom:6px;margin-top:-2px;
+  transition:color .3s;
+}
+/* rank under name — accent coloured, spaced caps */
+.xc-rank{
+  font-family:'Rajdhani',sans-serif;
+  font-size:9px;font-weight:700;letter-spacing:4px;
+  text-transform:uppercase;margin-bottom:3px;
+  transition:color .3s;
+}
+/* "Police · XOXO" small dim line */
+.xc-server{
+  font-family:'Rajdhani',sans-serif;
+  font-size:8px;font-weight:600;letter-spacing:2.5px;
+  text-transform:uppercase;
+  opacity:.3;margin-bottom:16px;transition:color .3s;
+}
+
+/* separator — two fine lines + rotating diamond */
+.xc-sep{
+  display:flex;align-items:center;gap:10px;
+  margin:0 auto 14px;width:80%;
+}
+.xc-sep::before,.xc-sep::after{
+  content:'';flex:1;height:.5px;
+  transition:background .3s;
+}
+.xc-gem{
+  width:7px;height:7px;
+  transform:rotate(45deg);border-radius:1.5px;
+  flex-shrink:0;transition:all .3s;
+}
+
+/* bio */
+.xc-bio{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:14.5px;line-height:1.9;
+  margin-bottom:16px;padding:12px 8px;
+  transition:color .3s;
+  position:relative;
+}
+.xc-bio::before,.xc-bio::after{
+  content:'';display:block;height:.5px;
+  margin:0 8px;transition:background .3s;
+}
+.xc-bio::before{margin-bottom:10px;}
+.xc-bio::after{margin-top:10px;}
+.xc-qs{
+  font-family:'Cormorant Garamond',serif;
+  font-style:normal;font-size:24px;font-weight:400;
+  line-height:0;vertical-align:-7px;margin:0 2px;
+  opacity:.6;transition:color .3s;
+}
+
+/* pills */
+.xc-pills{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:4px;}
+.xc-pill{
+  display:flex;align-items:center;gap:6px;
+  font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.3px;border-radius:30px;padding:6px 16px;
+  transition:all .3s;
+}
+.pill-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;}
+
+/* footer strip */
+.xc-foot{
+  padding:12px 20px;margin-top:8px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all .3s;position:relative;
+}
+.xc-foot::before{
+  content:'';position:absolute;top:0;left:20px;right:20px;height:.5px;
+  background:rgba(255,255,255,.07);
+}
+.xc-foot-txt{
+  font-family:'Cinzel',serif;font-size:8px;font-weight:700;
+  letter-spacing:3.5px;text-transform:uppercase;
+  transition:color .3s;opacity:.7;
+}
+.xc-foot-dot{
+  width:3px;height:3px;border-radius:50%;
+  background:currentColor;opacity:.25;
+}
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(4,8,14,.93);z-index:200;overflow-y:auto;padding:28px 16px;}
+.overlay.on{display:block;}
+.modal{background:var(--surface2);border:1px solid rgba(255,255,255,.08);border-radius:16px;max-width:440px;margin:0 auto;overflow:hidden;box-shadow:0 32px 100px rgba(0,0,0,.9);}
+.modal-head{background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.06);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;}
+.modal-head h2{font-family:'Cinzel',serif;font-size:14px;color:var(--gold);letter-spacing:2px;}
+.mhclose{background:none;border:none;color:rgba(255,255,255,.25);font-size:18px;cursor:pointer;padding:0 4px;}
+.mhclose:hover{color:rgba(255,255,255,.7);}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:14px;}
+.modal-foot{padding:14px 22px;border-top:1px solid rgba(255,255,255,.05);display:flex;gap:8px;justify-content:flex-end;background:rgba(0,0,0,.2);}
+.wh-st{font-size:11px;font-weight:500;min-height:16px;}
+.wh-st.ok{color:#5DBF8A;}.wh-st.err{color:#E57373;}.wh-st.wait{color:rgba(201,168,108,.6);}
+.mention-hint{font-size:9px;color:rgba(255,255,255,.2);letter-spacing:.5px;margin-top:3px;}
+@media(max-width:820px){.wrap{grid-template-columns:1fr;}.preview-panel{padding:28px 16px;order:-1;}.topbar{padding:0 16px;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo-wrap">
+    <div class="logo-badge">XO</div>
+    <div>
+      <div class="logo-text">xoxo <em>roleplay</em></div>
+      <div class="logo-sub">City Card Maker</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline" onclick="openWH()">📡 Post to Discord</button>
+    <button class="btn btn-gold" onclick="downloadCard()">⬇ Download Card</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="form-panel">
+    <div class="panel-title">✦ Build Your City Card</div>
+
+    <!-- Photo -->
+    <div class="mf">
+      <label>Photo — Face at top works best</label>
+      <div class="photo-zone" id="photoZone" onclick="document.getElementById('pfile').click()">
+        <input type="file" id="pfile" accept="image/*" onchange="loadPhoto(this)">
+        <div class="pz-ph" id="pzPh"><div class="pz-icon">📷</div><div class="pz-label">Click to upload photo</div><div class="pz-hint">JPG · PNG · WEBP · Face at top</div></div>
+        <img class="pz-img" id="pzImg" alt="">
+        <button class="pz-change" id="pzChange" onclick="changePic(event)">Change Photo</button>
+      </div>
+    </div>
+
+    <div class="section-sep">✦ Roles — add up to 3</div>
+
+    <!-- PRIMARY ROLE -->
+    <div class="mf">
+      <label>Primary Role</label>
+      <div class="dept-row">
+        <span class="dept-dot" id="dDot"></span>
+        <select id="fDept" class="dept-sel" onchange="update()">
+          <optgroup label="── Departments ──">
+            <option value="PD">👮 Police</option>
+            <option value="EMS">🚑 EMS</option>
+            <option value="FIRE">🚒 Fire Dept</option>
+            <option value="DOCTOR">⚕️ Doctor</option>
+            <option value="REALESTATE">🏡 Real Estate</option>
+            <option value="MECHANIC">🔧 Mechanic</option>
+            <option value="GOVERNMENT">🏛️ Government</option>
+            <option value="NEWS">📰 News / Media</option>
+            <option value="JUDGE">⚖️ Judge</option>
+            <option value="LAWYER">📜 Lawyer</option>
+            <option value="CIVILIAN">🌹 Civilian</option>
+          </optgroup>
+          <optgroup label="── City Roles ──">
+            <option value="EVENTS">🎉 Events Team</option>
+            <option value="STAFF">⭐ Staff</option>
+            <option value="SECURITY">🛡️ Security</option>
+            <option value="STREAMER">🎙️ Streamer</option>
+          </optgroup>
+          <optgroup label="── Custom ──">
+            <option value="CUSTOM">✏️ Custom Role...</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+    <!-- Custom job fields -->
+    <div id="customFields" style="display:none;flex-direction:column;gap:12px;">
+      <div class="mf">
+        <label>Custom Job Title</label>
+        <input id="fCustomJob" type="text" placeholder="e.g. Street Racer, Gang Leader, DJ..." oninput="update()">
+      </div>
+      <div class="mf">
+        <label>Custom Accent Colour</label>
+        <input id="fCustomColor" type="color" value="#C9A86C" oninput="update()" style="height:40px;padding:4px 6px;cursor:pointer;">
+      </div>
+    </div>
+
+    <!-- SECONDARY ROLE -->
+    <div class="mf" id="role2wrap" style="display:none;">
+      <label>Second Role</label>
+      <div class="dept-row">
+        <span class="dept-dot" id="dDot2"></span>
+        <select id="fDept2" class="dept-sel" onchange="update()">
+          <option value="NONE">— None —</option>
+          <optgroup label="── Departments ──">
+            <option value="PD">👮 Police</option>
+            <option value="EMS">🚑 EMS</option>
+            <option value="FIRE">🚒 Fire Dept</option>
+            <option value="DOCTOR">⚕️ Doctor</option>
+            <option value="REALESTATE">🏡 Real Estate</option>
+            <option value="MECHANIC">🔧 Mechanic</option>
+            <option value="GOVERNMENT">🏛️ Government</option>
+            <option value="NEWS">📰 News / Media</option>
+            <option value="JUDGE">⚖️ Judge</option>
+            <option value="LAWYER">📜 Lawyer</option>
+            <option value="CIVILIAN">🌹 Civilian</option>
+          </optgroup>
+          <optgroup label="── City Roles ──">
+            <option value="EVENTS">🎉 Events Team</option>
+            <option value="STAFF">⭐ Staff</option>
+            <option value="SECURITY">🛡️ Security</option>
+            <option value="STREAMER">🎙️ Streamer</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- TERTIARY ROLE -->
+    <div class="mf" id="role3wrap" style="display:none;">
+      <label>Third Role</label>
+      <div class="dept-row">
+        <span class="dept-dot" id="dDot3"></span>
+        <select id="fDept3" class="dept-sel" onchange="update()">
+          <option value="NONE">— None —</option>
+          <optgroup label="── Departments ──">
+            <option value="PD">👮 Police</option>
+            <option value="EMS">🚑 EMS</option>
+            <option value="FIRE">🚒 Fire Dept</option>
+            <option value="DOCTOR">⚕️ Doctor</option>
+            <option value="REALESTATE">🏡 Real Estate</option>
+            <option value="MECHANIC">🔧 Mechanic</option>
+            <option value="GOVERNMENT">🏛️ Government</option>
+            <option value="NEWS">📰 News / Media</option>
+            <option value="JUDGE">⚖️ Judge</option>
+            <option value="LAWYER">📜 Lawyer</option>
+            <option value="CIVILIAN">🌹 Civilian</option>
+          </optgroup>
+          <optgroup label="── City Roles ──">
+            <option value="EVENTS">🎉 Events Team</option>
+            <option value="STAFF">⭐ Staff</option>
+            <option value="SECURITY">🛡️ Security</option>
+            <option value="STREAMER">🎙️ Streamer</option>
+          </optgroup>
+        </select>
+      </div>
+    </div>
+
+    <!-- Add role buttons -->
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-outline btn-sm" id="addRole2Btn" onclick="showRole(2)" style="flex:1;font-size:10px;">+ Add Second Role</button>
+      <button class="btn btn-outline btn-sm" id="addRole3Btn" onclick="showRole(3)" style="flex:1;font-size:10px;display:none;">+ Add Third Role</button>
+    </div>
+
+    <!-- Name + Rank -->
+    <div class="mg2">
+      <div class="mf"><label>In-Game Name</label><input id="fName" type="text" placeholder="e.g. StingaPuku" oninput="update()"></div>
+      <div class="mf"><label>Rank / Title</label><input id="fRank" type="text" placeholder="e.g. Chief" oninput="update()"></div>
+    </div>
+
+    <!-- Phone + Discord -->
+    <div class="mg2">
+      <div class="mf"><label>In-City Number</label><input id="fPhone" type="text" placeholder="e.g. 555" oninput="update()"></div>
+      <div class="mf"><label>Discord Handle</label><input id="fContact" type="text" placeholder="@username" oninput="update()"></div>
+    </div>
+
+    <div class="section-sep">✦ Card Theme</div>
+
+    <!-- Theme swatches -->
+    <div class="mf">
+      <label>Card Style</label>
+      <div class="theme-row" id="themeRow"></div>
+    </div>
+
+    <!-- Bio -->
+    <div class="bio-box" id="bioBox">
+      <span class="bio-label">✦ Auto-generated bio</span>
+      <button class="bio-rephrase" id="rephraseBtn" onclick="rephrase()" style="display:none">↺ Rephrase</button>
+      <span id="bioPreview">Enter your name above to generate your city bio.</span>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-gold btn-full" onclick="downloadCard()">⬇ Download Card as PNG</button>
+      <button class="btn btn-outline btn-full btn-sm" onclick="openWH()">📡 Post to Discord</button>
+    </div>
+  </div>
+
+  <!-- Card Preview -->
+  <div class="preview-panel">
+    <div class="card-outer">
+      <div class="xcard" id="theCard">
+        <div class="xc-photo">
+          <div class="xc-nophoto" id="xNophoto">
+            <div class="xc-initial" id="xInitial">?</div>
+            <div class="xc-nolabel" id="xNolabel">Upload your photo</div>
+          </div>
+          <img id="xImg" alt="" style="display:none;">
+          <div class="xc-badge" id="xBadge">Police</div>
+          <div class="xc-badge2" id="xBadge2" style="display:none;position:absolute;top:40px;right:14px;z-index:5;color:#fff;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 11px;border-radius:20px;"></div>
+          <div class="xc-badge3" id="xBadge3" style="display:none;position:absolute;top:66px;right:14px;z-index:5;color:#fff;font-family:'Rajdhani',sans-serif;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:4px 11px;border-radius:20px;"></div>
+          <div class="xc-wm" id="xWm">XOXO RP</div>
+          <div class="xc-photo-fade" id="xFade"></div>
+        </div>
+        <div class="xc-body" id="xBody">
+          <div class="xc-name" id="xName">Your Name</div>
+          <div class="xc-rank" id="xRank">Rank / Title</div>
+          <div class="xc-server" id="xServer">Police · XOXO</div>
+          <div class="xc-sep" id="xSep"><div class="xc-gem" id="xGem"></div></div>
+          <div class="xc-bio" id="xBio"><span class="xc-qs" id="xQl">"</span><span id="xBioText">Select your role and fill in your details.</span><span class="xc-qs" id="xQr">"</span></div>
+          <div class="xc-pills" id="xPills"></div>
+        </div>
+        <div class="xc-foot" id="xFoot">
+          <div class="xc-foot-txt" id="xFootL">XOXO Roleplay</div>
+          <div class="xc-foot-dot" id="xFootDot"></div>
+          <div class="xc-foot-txt" id="xFootR">XOXO</div>
+        </div>
+      </div>
+      <div class="card-hint">Live preview — updates as you type</div>
+    </div>
+  </div>
+</div>
+
+<!-- Discord Modal -->
+<div class="overlay" id="whOv">
+  <div class="modal">
+    <div class="modal-head"><h2>Post Card to Discord</h2><button class="mhclose" onclick="closeWH()">✕</button></div>
+    <div class="modal-body">
+      <div class="mf"><label>Webhook URL</label><input id="whUrl" type="text" placeholder="https://discord.com/api/webhooks/..."></div>
+      <div class="mf">
+        <label>@ Mention (Discord User ID)</label>
+        <input id="whMention" type="text" placeholder="e.g. 123456789012345678">
+        <div class="mention-hint">Paste a Discord User ID to @mention them when the card posts. Right-click a user → Copy ID (needs Developer Mode on).</div>
+      </div>
+      <div class="mf"><label>Optional extra message</label><input id="whMsg" type="text" placeholder="e.g. Welcome to the team!"></div>
+      <div class="wh-st" id="whSt"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-outline btn-sm" onclick="closeWH()">Cancel</button>
+      <button class="btn btn-gold btn-sm" id="whBtn" onclick="postToDiscord()">Send to Discord</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── DEPT DATA ── */
+const D={
+  EMS:       {label:'EMS',         emoji:'🚑',color:'#E04B4B',dark:'#3A0808'},
+  PD:        {label:'Police',      emoji:'👮',color:'#3A9AF0',dark:'#082040'},
+  FIRE:      {label:'Fire Dept',   emoji:'🚒',color:'#F06830',dark:'#4A1000'},
+  DOCTOR:    {label:'Doctor',      emoji:'⚕️',color:'#28C882',dark:'#043018'},
+  REALESTATE:{label:'Real Estate', emoji:'🏡',color:'#A870F8',dark:'#200A50'},
+  MECHANIC:  {label:'Mechanic',    emoji:'🔧',color:'#D8B030',dark:'#302000'},
+  GOVERNMENT:{label:'Government',  emoji:'🏛️',color:'#50A0D8',dark:'#081828'},
+  NEWS:      {label:'News/Media',  emoji:'📰',color:'#B070F0',dark:'#180438'},
+  JUDGE:     {label:'Judge',       emoji:'⚖️',color:'#C8A840',dark:'#201400'},
+  LAWYER:    {label:'Lawyer',      emoji:'📜',color:'#80A8C8',dark:'#08121E'},
+  CIVILIAN:  {label:'Civilian',    emoji:'🌹',color:'#D06888',dark:'#280A18'},
+  CUSTOM:    {label:'Custom',      emoji:'✏️',color:'#C9A86C',dark:'#1A1408'},
+  EVENTS:    {label:'Events Team',  emoji:'🎉',color:'#FF6EB4',dark:'#2A0818'},
+  STAFF:     {label:'Staff',        emoji:'⭐',color:'#FFD700',dark:'#1A1600'},
+  SECURITY:  {label:'Security',     emoji:'🛡️',color:'#708090',dark:'#0E1218'},
+  STREAMER:  {label:'Streamer',     emoji:'🎙️',color:'#9B59B6',dark:'#160B22'},
+  NONE:      {label:'— None —',     emoji:'',  color:'transparent',dark:'transparent'},
+};
+function dc(k){return D[k]||D.CIVILIAN;}
+
+/* ── CARD VISUAL THEMES ── */
+const THEMES={
+  dark:{
+    name:'Dark',swatch:'linear-gradient(135deg,#0A1018,#161E2A)',
+    cardBg:'#0A1018',bodyBg:'#0A1018',
+    nameColor:'#ffffff',rankOpacity:1,
+    serverColor:'rgba(255,255,255,.13)',
+    bioColor:'rgba(255,255,255,.43)',
+    sepColor:'rgba(255,255,255,.1)',
+    pillBg:'rgba(255,255,255,.04)',pillBorder:'rgba(255,255,255,.08)',pillColor:'rgba(255,255,255,.4)',
+    footTxtOpacity:.65,
+    wmColor:'rgba(255,255,255,.22)',
+    glassOverlay:'linear-gradient(135deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.02) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(255,255,255,.05)',
+  },
+  white:{
+    name:'White',swatch:'linear-gradient(135deg,#F5F6FA,#E8EAF0)',
+    cardBg:'#F5F6FA',bodyBg:'#F5F6FA',
+    nameColor:'#12181F',rankOpacity:1,
+    serverColor:'rgba(0,0,0,.22)',
+    bioColor:'rgba(0,0,0,.48)',
+    sepColor:'rgba(0,0,0,.1)',
+    pillBg:'rgba(0,0,0,.04)',pillBorder:'rgba(0,0,0,.08)',pillColor:'rgba(0,0,0,.4)',
+    footTxtOpacity:.7,
+    wmColor:'rgba(0,0,0,.2)',
+    glassOverlay:'linear-gradient(135deg,rgba(255,255,255,.6) 0%,rgba(255,255,255,.1) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(0,0,0,.07)',
+  },
+  gold:{
+    name:'Gold',swatch:'linear-gradient(135deg,#1A1408,#2C2010)',
+    cardBg:'#120D04',bodyBg:'#120D04',
+    nameColor:'#F5E0B0',rankOpacity:1,
+    serverColor:'rgba(201,168,108,.3)',
+    bioColor:'rgba(220,190,130,.5)',
+    sepColor:'rgba(201,168,108,.2)',
+    pillBg:'rgba(201,168,108,.06)',pillBorder:'rgba(201,168,108,.15)',pillColor:'rgba(220,190,130,.55)',
+    footTxtOpacity:.7,
+    wmColor:'rgba(201,168,108,.25)',
+    glassOverlay:'linear-gradient(135deg,rgba(220,180,80,.08) 0%,rgba(201,168,108,.02) 30%,transparent 50%)',
+    badgeTxt:'#120D04',
+    bioBorder:'rgba(201,168,108,.1)',
+  },
+  cream:{
+    name:'Cream',swatch:'linear-gradient(135deg,#F8F3EC,#EDE5D8)',
+    cardBg:'#F8F3EC',bodyBg:'#F8F3EC',
+    nameColor:'#1C1008',rankOpacity:1,
+    serverColor:'rgba(80,50,20,.3)',
+    bioColor:'rgba(60,40,10,.5)',
+    sepColor:'rgba(100,70,30,.15)',
+    pillBg:'rgba(100,70,30,.05)',pillBorder:'rgba(100,70,30,.1)',pillColor:'rgba(60,40,10,.4)',
+    footTxtOpacity:.7,
+    wmColor:'rgba(100,70,30,.2)',
+    glassOverlay:'linear-gradient(135deg,rgba(255,255,255,.5) 0%,rgba(255,255,255,.1) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(100,70,30,.1)',
+  },
+  midnight:{
+    name:'Midnight',swatch:'linear-gradient(135deg,#06060F,#0C0C22)',
+    cardBg:'#06060F',bodyBg:'#06060F',
+    nameColor:'#D0D0FF',rankOpacity:1,
+    serverColor:'rgba(180,180,255,.18)',
+    bioColor:'rgba(180,180,255,.38)',
+    sepColor:'rgba(140,140,255,.15)',
+    pillBg:'rgba(100,100,255,.06)',pillBorder:'rgba(140,140,255,.12)',pillColor:'rgba(180,180,255,.38)',
+    footTxtOpacity:.65,
+    wmColor:'rgba(200,200,255,.18)',
+    glassOverlay:'linear-gradient(135deg,rgba(100,100,255,.08) 0%,rgba(80,80,200,.02) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(140,140,255,.08)',
+  },
+  rose:{
+    name:'Rose',swatch:'linear-gradient(135deg,#F5EEF0,#EDE0E3)',
+    cardBg:'#F8EFF2',bodyBg:'#F8EFF2',
+    nameColor:'#280810',rankOpacity:1,
+    serverColor:'rgba(150,40,70,.3)',
+    bioColor:'rgba(120,30,60,.48)',
+    sepColor:'rgba(180,80,100,.12)',
+    pillBg:'rgba(180,80,100,.05)',pillBorder:'rgba(180,80,100,.1)',pillColor:'rgba(120,30,60,.4)',
+    footTxtOpacity:.7,
+    wmColor:'rgba(180,80,100,.2)',
+    glassOverlay:'linear-gradient(135deg,rgba(255,220,230,.5) 0%,rgba(255,180,200,.05) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(180,80,100,.08)',
+  },
+  carbon:{
+    name:'Carbon',swatch:'linear-gradient(135deg,#111416,#1C2024)',
+    cardBg:'#0E1114',bodyBg:'#0E1114',
+    nameColor:'#D0D8E0',rankOpacity:1,
+    serverColor:'rgba(180,200,220,.15)',
+    bioColor:'rgba(180,200,220,.35)',
+    sepColor:'rgba(180,200,220,.08)',
+    pillBg:'rgba(255,255,255,.03)',pillBorder:'rgba(255,255,255,.06)',pillColor:'rgba(180,200,220,.35)',
+    footTxtOpacity:.6,
+    wmColor:'rgba(255,255,255,.15)',
+    glassOverlay:'linear-gradient(135deg,rgba(255,255,255,.04) 0%,rgba(255,255,255,.01) 30%,transparent 50%)',
+    badgeTxt:'#ffffff',
+    bioBorder:'rgba(255,255,255,.04)',
+  },
+};
+
+let curTheme='dark';
+
+function buildThemeSwatches(){
+  const row=document.getElementById('themeRow');
+  Object.entries(THEMES).forEach(([key,t])=>{
+    const s=document.createElement('div');
+    s.className='t-swatch'+(key===curTheme?' active':'');
+    s.style.background=t.swatch;
+    s.setAttribute('data-tip',t.name);
+    s.setAttribute('data-theme',key);
+    s.onclick=()=>{
+      curTheme=key;
+      document.querySelectorAll('.t-swatch').forEach(x=>x.classList.remove('active'));
+      s.classList.add('active');
+      update();
+    };
+    row.appendChild(s);
+  });
+}
+
+/* ── BIOS ── */
+const BIO={
+  PD:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} with the LSPD in XOXO. Keeping the streets safe is not just my job — it's my calling.${p?' Call me in-city at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`The name's ${n}. ${r||'Officer'} — LSPD, XOXO. If the streets need order, I bring it. Day or night, rain or shine, I'm out here.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'Police Officer'} serving the streets of XOXO. Every patrol, every shift, every call — the city comes first.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  EMS:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} with XOXO EMS. When lives hang in the balance, I answer without hesitation — every single shift.${p?' Emergency line: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — ${r||'Paramedic'} in XOXO. The city never sleeps and neither do I. When you call, I'm already on my way.${p?' Dial '+p+' in-city.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'EMS Responder'} in XOXO. From trauma scenes to routine calls — I show up, every time, no excuses.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  FIRE:[
+    (n,r,p,c)=>`${n} — ${r||'Firefighter'}, XOXO Fire Dept. When the city burns, we run toward it. Every life matters, every shift counts.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`I'm ${n}, ${r||'Fire Rescue'} in XOXO. Flames, accidents, disasters — we don't wait for the smoke to clear.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`The name's ${n}. ${r||'Firefighter'} in XOXO — protecting lives and property one call at a time.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  DOCTOR:[
+    (n,r,p,c)=>`I'm Dr. ${n}, ${r||'Physician'} at the XOXO city hospital. Trauma, surgery, routine care — your health is always the priority.${p?' Urgent care: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Dr. ${n} here — ${r||'City Doctor'} in XOXO. Whether it's a scratch or critical, I treat every patient with the same dedication.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n}, ${r||'Medical Officer'} at XOXO General. The city depends on us around the clock — and we always deliver. Health first.${p?' Emergency: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  REALESTATE:[
+    (n,r,p,c)=>`Hey, I'm ${n} — ${r||'Real Estate Agent'} in XOXO. Buy, sell, or rent — I'll find your perfect deal in Los Santos.${p?' Call '+p+' to start.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here, ${r||'property specialist'} in XOXO. Dream home or smart investment — I make it happen.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`I'm ${n}, ${r||'Real Estate'} in XOXO. The city has hidden gems — and I know where they all are.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  MECHANIC:[
+    (n,r,p,c)=>`I'm ${n}, your go-to ${r||'Mechanic'} in XOXO. Busted engine, bent frame, full custom — I get you back on the road.${p?' Shop line: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — ${r||'Master Mechanic'}, XOXO. No job too big. If it's broken, I fix it.${p?' Call me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'city mechanic'} in XOXO. Your ride is my business — tuning, repairs, mods.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  GOVERNMENT:[
+    (n,r,p,c)=>`I'm ${n}, ${r||'Government Official'} in XOXO. Fair policy, transparency, keeping Los Santos running for everyone.${p?' Office: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — serving XOXO as ${r||'City Official'}. Policy, governance, community — this city deserves its best.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`I'm ${n}, your ${r||'Government rep'} in XOXO. Every decision I make is for the people of Los Santos.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  NEWS:[
+    (n,r,p,c)=>`I'm ${n}, ${r||'Reporter'} in XOXO. Breaking stories, chasing the truth — the city's news comes through me.${p?' Tips? Call '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'Journalist'} in XOXO. Every story has two sides; I find them both.${p?' Press line: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'field correspondent'} in XOXO. The city never runs out of stories — and I never run out of questions.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  JUDGE:[
+    (n,r,p,c)=>`I am ${n}, ${r||'Judge'} of the XOXO courts. Justice here is deliberate, fair, and absolute — no exceptions.${p?' Court inquiries: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — presiding ${r||'Judge'} in XOXO. The law is not negotiable. Every case is heard; every verdict is earned.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`I'm ${n}, ${r||'Judge'} in XOXO. Order in court means order in the city — I take that seriously, always.${p?' Inquiries: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  LAWYER:[
+    (n,r,p,c)=>`I'm ${n}, ${r||'Attorney'} at law in XOXO. Defense or prosecution — I bring my full game to every case.${p?' Consultations: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — ${r||'Legal Counsel'} in XOXO. In a city this complex, you need someone who knows every angle of the law.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'city lawyer'} in XOXO. Innocent until proven guilty — and I make sure that holds in every courtroom.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  CIVILIAN:[
+    (n,r,p,c)=>`Hey, I'm ${n}${r?' — '+r:''} in XOXO. Making my mark on Los Santos — always around for good vibes.${p?' Hit my number: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'city resident'} in XOXO. The city is mine and I plan to make the most of every moment.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`I'm ${n}, ${r||'living life'} in XOXO. No badge, no title — just someone who loves this city.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  EVENTS:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} on the XOXO Events Team. Making the city's biggest moments happen — from street races to city-wide parties, I'm behind the magic.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'Events Coordinator'} keeping XOXO alive and buzzing. If there's a crowd, I probably planned it. Come find me at the next event.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'Events Team'} in XOXO. The city doesn't party without me. Every event, every experience, every memory — that's my work.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  STAFF:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} — staff here in XOXO. Keeping the city fair, fun and running smooth for everyone. Got an issue? I'm your person.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} — ${r||'City Staff'} in XOXO. Behind the scenes, in the thick of it — wherever I'm needed, that's where you'll find me.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Hey, I'm ${n}. ${r||'Staff'} in XOXO and proud of it. This city runs because we care — and I care a lot.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  SECURITY:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} — Security in XOXO. You don't mess with what I'm protecting. No badge needed when you've got a reputation.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'Private Security'} operating in XOXO. I keep the peace where others can't. Discreet, professional, effective.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'Security'} in XOXO. The city has corners that need watching — I watch them. You're safe when I'm around.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  STREAMER:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} — streaming life in XOXO. Every shift, every chase, every deal — it's all content. Follow along for the ride.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'City Streamer'} in XOXO. Capturing the moments that matter in this city, one clip at a time. You might just end up on stream.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`Name's ${n}, ${r||'content creator'} living in XOXO. The city's my set, the streets are my stage. Tune in and see what the city's really about.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+  CUSTOM:[
+    (n,r,p,c)=>`I'm ${n}${r?', '+r:''} — carving out my own lane in XOXO Roleplay. The city writes its own rules and so do I.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`${n} here — ${r||'city figure'} in XOXO. You won't find me in any box. I do things my way, and the city takes notice.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+    (n,r,p,c)=>`The name is ${n}. ${r||'One of a kind'} in XOXO — and that's exactly how I intend to keep it.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`,
+  ],
+};
+
+let curPhoto=null,curPhotoImg=null,bioTimer=null,curVariant=0,curBioText='';
+
+/* ── Mixed bio when multiple roles selected ── */
+const MIXED_BIO=[
+  // variant 0
+  (roles,n,r,p,c)=>{
+    const primary=roles[0].c.label, rest=roles.slice(1).map(x=>x.c.label).join(' and ');
+    return `I'm ${n}${r?', '+r:''} — ${primary} by duty, ${rest} by passion. In XOXO, I wear more than one hat and I wear every single one with pride.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+  // variant 1
+  (roles,n,r,p,c)=>{
+    const labels=roles.map(x=>x.c.label).join(', ');
+    return `${n} here — ${r||'city figure'} in XOXO covering more than one lane: ${labels}. The city keeps me busy and I wouldn't have it any other way.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+  // variant 2
+  (roles,n,r,p,c)=>{
+    const primary=roles[0].c.label, rest=roles.slice(1).map(x=>x.c.label).join(' & ');
+    return `The name's ${n}. ${primary} first, ${rest} always — in XOXO you've got to be more than one thing to keep up with this city.${p?' Reach me at '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+  // variant 3
+  (roles,n,r,p,c)=>{
+    const labels=roles.map((x,i)=>i===0?x.c.label:x.c.label.toLowerCase()).join(', ');
+    return `I'm ${n}${r?', '+r:''} in XOXO — ${labels}. Multi-role, full commitment. Whatever the city needs, I show up ready.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+  // variant 4
+  (roles,n,r,p,c)=>{
+    const primary=roles[0].c.label;
+    const secondaries=roles.slice(1).map(x=>x.c.label).join(' and ');
+    return `${n} — ${primary} in the streets of XOXO${roles.length>1?`, ${secondaries} in everything else`:''}.${r?' Serving as '+r+'.':''} This city demands versatility — I deliver it.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+  // variant 5
+  (roles,n,r,p,c)=>{
+    const all=roles.map(x=>x.c.emoji+' '+x.c.label).join('  ·  ');
+    return `I'm ${n}${r?', '+r:''} in XOXO. Roles: ${all}. In this city you either evolve or you fall behind — I chose to evolve.${p?' In-city: '+p+'.':''}${c?' Discord: '+c+'.':''}`;
+  },
+];
+
+function pickBio(dept,n,r,p,c){
+  const roles=getRoles();
+  if(roles.length>1){
+    // Multi-role: use mixed bio templates
+    return MIXED_BIO[curVariant%MIXED_BIO.length](roles,n,r,p,c);
+  }
+  // Single role: use dept-specific bio
+  const v=BIO[dept]||BIO.CUSTOM;
+  return v[curVariant%v.length](n,r,p,c);
+}
+function rephrase(){
+  curVariant++;
+  const dept=document.getElementById('fDept').value;
+  const n=document.getElementById('fName').value.trim();
+  if(!n)return;
+  const bio=pickBio(
+    dept,n,
+    document.getElementById('fRank').value.trim(),
+    document.getElementById('fPhone').value.trim(),
+    document.getElementById('fContact').value.trim()
+  );
+  curBioText=bio;
+  document.getElementById('xBioText').textContent=bio;
+  document.getElementById('bioPreview').textContent=bio;
+}
+
+function getAccentColor(){
+  const dept=document.getElementById('fDept').value;
+  if(dept==='CUSTOM') return document.getElementById('fCustomColor').value;
+  return dc(dept).color;
+}
+function getAccentDark(){
+  const dept=document.getElementById('fDept').value;
+  if(dept==='CUSTOM') return '#1A1408';
+  return dc(dept).dark;
+}
+
+function showRole(n){
+  if(n===2){
+    document.getElementById('role2wrap').style.display='flex';
+    document.getElementById('addRole2Btn').style.display='none';
+    document.getElementById('addRole3Btn').style.display='block';
+  }else if(n===3){
+    document.getElementById('role3wrap').style.display='flex';
+    document.getElementById('addRole3Btn').style.display='none';
+  }
+  update();
+}
+
+function getRoles(){
+  const d1=document.getElementById('fDept').value;
+  const d2Vis=document.getElementById('role2wrap').style.display!=='none';
+  const d3Vis=document.getElementById('role3wrap').style.display!=='none';
+  const d2=d2Vis?document.getElementById('fDept2').value:'NONE';
+  const d3=d3Vis?document.getElementById('fDept3').value:'NONE';
+  const roles=[{key:d1,c:dc(d1)}];
+  if(d2&&d2!=='NONE') roles.push({key:d2,c:dc(d2)});
+  if(d3&&d3!=='NONE') roles.push({key:d3,c:dc(d3)});
+  return roles;
+}
+
+function update(){
+  const dept=document.getElementById('fDept').value;
+  const name=document.getElementById('fName').value.trim();
+  const rank=document.getElementById('fRank').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const contact=document.getElementById('fContact').value.trim();
+  const customJob=document.getElementById('fCustomJob').value.trim();
+
+  // Show/hide custom fields
+  const isCustom=dept==='CUSTOM';
+  document.getElementById('customFields').style.display=isCustom?'flex':'none';
+
+  // Sync custom colour to D.CUSTOM
+  if(isCustom) D.CUSTOM.color=document.getElementById('fCustomColor').value;
+
+  const c=dc(dept);
+  const label=isCustom?(customJob||'Custom'):c.label;
+  const accent=getAccentColor();
+  const accentDark=getAccentDark();
+  const T=THEMES[curTheme]||THEMES.dark;
+
+  // Dept dot
+  document.getElementById('dDot').style.cssText=`background:${accent};box-shadow:0 0 7px ${accent}`;
+
+  // Card shadow + gloss
+  document.getElementById('theCard').style.boxShadow=`0 8px 16px rgba(0,0,0,.5),0 24px 70px rgba(0,0,0,.75),0 0 0 1.5px ${accent}`;
+  document.getElementById('theCard').querySelector('::before');
+  // Apply glass via ::before via a style tag trick — just update cardBg on body element directly
+  document.getElementById('xBody').style.background=T.bodyBg;
+  document.getElementById('theCard').style.background=T.cardBg;
+
+  // Photo fade gradient into card bg
+  document.getElementById('xFade').style.background=`linear-gradient(to bottom,transparent,${T.cardBg})`;
+
+  // Nophoto
+  document.getElementById('xNophoto').style.background=`linear-gradient(160deg,${accentDark},${T.cardBg})`;
+  document.getElementById('xInitial').style.cssText=`font-family:'Cinzel',serif;font-size:90px;font-weight:900;line-height:1;color:${accent};text-shadow:0 0 60px ${accent}80;`;
+  document.getElementById('xInitial').textContent=name?name.charAt(0).toUpperCase():'?';
+  document.getElementById('xNolabel').textContent=name?label:'Upload your photo';
+  document.getElementById('xNolabel').style.color=T.serverColor;
+
+  // Badge
+  // Secondary/tertiary role dots and badges
+  const roles=getRoles();
+  ['dDot2','dDot3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    const rc=roles[i+1];
+    if(rc){el.style.background=rc.c.color;el.style.boxShadow=`0 0 7px ${rc.c.color}`;}
+  });
+  // Primary badge
+  const badge=document.getElementById('xBadge');
+  badge.textContent=label;badge.style.background=accent;badge.style.color=T.badgeTxt;
+  badge.style.boxShadow=`0 3px 14px rgba(0,0,0,.4),0 0 10px ${accent}60`;
+  // Second badge
+  const badge2=document.getElementById('xBadge2');
+  if(roles[1]){
+    badge2.style.display='block';badge2.textContent=roles[1].c.label;
+    badge2.style.background=roles[1].c.color;
+    badge2.style.boxShadow=`0 3px 10px rgba(0,0,0,.4),0 0 8px ${roles[1].c.color}60`;
+  }else{badge2.style.display='none';}
+  // Third badge
+  const badge3=document.getElementById('xBadge3');
+  if(roles[2]){
+    badge3.style.display='block';badge3.textContent=roles[2].c.label;
+    badge3.style.background=roles[2].c.color;
+    badge3.style.boxShadow=`0 3px 10px rgba(0,0,0,.4),0 0 8px ${roles[2].c.color}60`;
+  }else{badge3.style.display='none';}
+
+  // Watermark
+  document.getElementById('xWm').style.color=T.wmColor;
+
+  // Name / rank / server
+  document.getElementById('xName').style.color=T.nameColor;
+  document.getElementById('xName').textContent=name||'Your Name';
+  document.getElementById('xRank').style.color=accent;
+  document.getElementById('xRank').textContent=rank||'Rank / Title';
+  document.getElementById('xServer').style.color=T.serverColor;
+  const rolesLabel=getRoles().map(r=>r.c.label).join(' · ');
+  document.getElementById('xServer').textContent=rolesLabel+' · XOXO';
+
+  // Sep
+  document.getElementById('xSep').style.cssText=`--sep-c:${T.sepColor};display:flex;align-items:center;gap:8px;margin:0 auto 12px;width:85%;`;
+  document.getElementById('xSep').querySelector('::before');
+  // Direct style on pseudo-elements not possible via JS — use a style block
+  let styleTag=document.getElementById('dynStyle');
+  if(!styleTag){styleTag=document.createElement('style');styleTag.id='dynStyle';document.head.appendChild(styleTag);}
+  styleTag.textContent=`
+    .xc-sep::before,.xc-sep::after{background:linear-gradient(to right,transparent,${T.sepColor},transparent);}
+    .xc-bio{border-top:.5px solid ${T.bioBorder};border-bottom:.5px solid ${T.bioBorder};}
+    .xcard::before{background:${T.glassOverlay};}
+  `;
+
+  const gem=document.getElementById('xGem');
+  gem.style.background=accent;gem.style.boxShadow=`0 0 8px ${accent}`;
+
+  // Quotes
+  [document.getElementById('xQl'),document.getElementById('xQr')].forEach(q=>{if(q)q.style.color=accent;});
+
+  // Bio text + border colour
+  document.getElementById('xBio').style.color=T.bioColor;
+
+  // Footer
+  document.getElementById('xFoot').style.background=`linear-gradient(to right,${accentDark}CC,${T.cardBg}AA,${accentDark}CC)`;
+  document.getElementById('xFoot').style.borderTopColor=T.bioBorder;
+  [document.getElementById('xFootL'),document.getElementById('xFootR')].forEach(t=>{if(t){t.style.color=accent;t.style.opacity=T.footTxtOpacity;}});
+  document.getElementById('xFootR').textContent=getRoles().map(r=>r.c.label).join(' & ');
+  document.getElementById('xFootDot').style.background=accent;
+
+  // Bio
+  clearTimeout(bioTimer);
+  bioTimer=setTimeout(()=>{
+    const bioBox=document.getElementById('bioBox');
+    const repBtn=document.getElementById('rephraseBtn');
+    if(name){
+      const bio=pickBio(dept,name,rank,phone,contact);
+      curBioText=bio;
+      document.getElementById('xBioText').textContent=bio;
+      document.getElementById('bioPreview').textContent=bio;
+      bioBox.classList.add('live');repBtn.style.display='block';
+    }else{
+      curBioText='';
+      document.getElementById('xBioText').textContent='Select your role and fill in your details.';
+      document.getElementById('bioPreview').textContent='Enter your name above to see your city bio.';
+      bioBox.classList.remove('live');repBtn.style.display='none';
+    }
+  },300);
+
+  // Pills
+  const pillsEl=document.getElementById('xPills');
+  pillsEl.innerHTML='';
+  [phone,contact].filter(Boolean).forEach(v=>{
+    const p=document.createElement('div');p.className='xc-pill';
+    p.style.cssText=`background:${T.pillBg};border:.5px solid ${T.pillBorder};color:${T.pillColor};`;
+    p.innerHTML=`<div class="pill-dot" style="background:${accent};box-shadow:0 0 6px ${accent}60;"></div>${v}`;
+    pillsEl.appendChild(p);
+  });
+}
+
+function loadPhoto(inp){
+  const f=inp.files[0];if(!f)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    curPhoto=e.target.result;
+    const img=new Image();img.onload=()=>{curPhotoImg=img;};img.src=curPhoto;
+    document.getElementById('xImg').src=curPhoto;document.getElementById('xImg').style.display='block';
+    document.getElementById('xNophoto').style.display='none';
+    document.getElementById('pzImg').src=curPhoto;document.getElementById('pzImg').style.display='block';
+    document.getElementById('pzPh').style.display='none';
+    document.getElementById('pzChange').style.display='block';
+  };
+  reader.readAsDataURL(f);
+}
+function changePic(e){e.stopPropagation();document.getElementById('pfile').click();}
+
+/* ── CANVAS RENDERER ── */
+function wrapText(ctx,text,maxW){
+  const words=text.split(' '),lines=[];let line='';
+  for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w;}else line=t;}
+  if(line)lines.push(line);return lines;
+}
+function rrect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+async function renderCard(){
+  await document.fonts.ready;
+  const dept=document.getElementById('fDept').value;
+  const isCustom=dept==='CUSTOM';
+  const name=document.getElementById('fName').value.trim()||'Your Name';
+  const rank=document.getElementById('fRank').value.trim()||'Member';
+  const phone=document.getElementById('fPhone').value.trim();
+  const contact=document.getElementById('fContact').value.trim();
+  const customJob=document.getElementById('fCustomJob').value.trim();
+  const c=dc(dept);
+  const label=isCustom?(customJob||'Custom'):c.label;
+  const accent=getAccentColor();
+  const accentDark=getAccentDark();
+  const T=THEMES[curTheme]||THEMES.dark;
+  const bio=curBioText||pickBio(dept,name,rank,phone,contact);
+  const pills=[phone,contact].filter(Boolean);
+  const S=5,CW=340,PHOTO_H=300;
+
+  const tmp=document.createElement('canvas');
+  const tc=tmp.getContext('2d');
+  tc.font='italic 15px "Cormorant Garamond",serif';
+  const bioLines=wrapText(tc,bio,288);
+  const BLH=27,BIOH=bioLines.length*BLH+28;
+  const PILLH=pills.length?40:0;
+  const BODYH=38+18+18+32+BIOH+PILLH+20;
+  const FOOTH=48;
+  const CARDH=PHOTO_H+BODYH+FOOTH;
+
+  const canvas=document.createElement('canvas');
+  canvas.width=CW*S;canvas.height=CARDH*S;
+  const ctx=canvas.getContext('2d');
+  ctx.scale(S,S);
+
+  // ── Card background ──
+  rrect(ctx,0,0,CW,CARDH,28);
+  ctx.fillStyle=T.cardBg;ctx.fill();
+  ctx.save();rrect(ctx,0,0,CW,CARDH,28);ctx.clip();
+
+  // ── Photo ──
+  if(curPhotoImg&&curPhotoImg.width>0&&curPhotoImg.height>0){
+    const iw=curPhotoImg.width,ih=curPhotoImg.height,tar=CW/PHOTO_H,sar=iw/ih;
+    let sw,sh,sx,sy;
+    if(sar>tar){sh=ih;sw=sh*tar;sx=(iw-sw)/2;sy=0;}
+    else{sw=iw;sh=sw/tar;sx=0;sy=0;}
+    ctx.drawImage(curPhotoImg,sx,sy,sw,sh,0,0,CW,PHOTO_H);
+  }else{
+    const pg=ctx.createRadialGradient(CW/2,PHOTO_H*.42,20,CW/2,PHOTO_H*.42,PHOTO_H*.8);
+    pg.addColorStop(0,accentDark);pg.addColorStop(1,T.cardBg);
+    ctx.fillStyle=pg;ctx.fillRect(0,0,CW,PHOTO_H);
+    ctx.font='900 130px "Cinzel",serif';ctx.fillStyle=accent;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.globalAlpha=.1;ctx.fillText(name.charAt(0).toUpperCase(),CW/2,PHOTO_H*.42);
+    ctx.globalAlpha=1;ctx.shadowColor=accent;ctx.shadowBlur=55;
+    ctx.font='900 90px "Cinzel",serif';ctx.fillText(name.charAt(0).toUpperCase(),CW/2,PHOTO_H*.42);
+    ctx.shadowBlur=0;
+  }
+
+  // ── Deep gradient fade photo→body ──
+  const bgHex=T.cardBg.replace('#','');
+  const br=parseInt(bgHex.slice(0,2),16),bg=parseInt(bgHex.slice(2,4),16),bb=parseInt(bgHex.slice(4,6),16);
+  const fg=ctx.createLinearGradient(0,PHOTO_H-170,0,PHOTO_H+12);
+  fg.addColorStop(0,`rgba(${br},${bg},${bb},0)`);
+  fg.addColorStop(.6,`rgba(${br},${bg},${bb},.75)`);
+  fg.addColorStop(1,`rgba(${br},${bg},${bb},1)`);
+  ctx.fillStyle=fg;ctx.fillRect(0,PHOTO_H-170,CW,182);
+
+  // ── XOXO RP watermark bottom-left of photo ──
+  ctx.font='700 8px "Cinzel",serif';
+  ctx.fillStyle='rgba(255,255,255,.30)';
+  ctx.textAlign='left';ctx.textBaseline='bottom';
+  ctx.fillText('XOXO RP',18,PHOTO_H-16);
+
+  // ── Badges stacked top-right ──
+  const allRolesBadge=getRoles();
+  let badgeY=16;
+  allRolesBadge.forEach((role,ri)=>{
+    const bFont=ri===0?'700 10px':'700 9px';
+    ctx.font=bFont+' "Rajdhani",sans-serif';
+    const bTxt=role.c.label.toUpperCase();
+    const pad=ri===0?28:22,bH=ri===0?25:21;
+    const bW=ctx.measureText(bTxt).width+pad,bX=CW-16-bW;
+    // dark backing
+    rrect(ctx,bX-1,badgeY-1,bW+2,bH+2,bH/2+1);
+    ctx.fillStyle='rgba(0,0,0,.3)';ctx.fill();
+    // coloured pill
+    rrect(ctx,bX,badgeY,bW,bH,bH/2);
+    ctx.fillStyle=role.c.color;ctx.shadowColor=role.c.color;
+    ctx.shadowBlur=ri===0?16:9;ctx.fill();ctx.shadowBlur=0;
+    ctx.fillStyle=T.badgeTxt;ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(bTxt,bX+bW/2,badgeY+bH/2);
+    badgeY+=bH+6;
+  });
+
+  // ── Body ──
+  let by=PHOTO_H+8;ctx.textAlign='center';
+
+  // Name
+  ctx.font='700 26px "Cinzel",serif';
+  ctx.fillStyle=T.nameColor;ctx.textBaseline='top';
+  ctx.shadowColor='rgba(0,0,0,.18)';ctx.shadowBlur=10;
+  ctx.fillText(name,CW/2,by);ctx.shadowBlur=0;by+=42;
+
+  // Rank
+  ctx.font='600 9px "Rajdhani",sans-serif';
+  ctx.fillStyle=accent;
+  ctx.fillText(rank.toUpperCase(),CW/2,by);by+=20;
+
+  // Roles · XOXO line
+  const cAllLabels=getRoles().map(rx=>rx.c.label).join(' · ');
+  ctx.font='500 8px "Rajdhani",sans-serif';
+  ctx.fillStyle=T.serverColor;ctx.globalAlpha=.45;
+  ctx.fillText((cAllLabels+' · XOXO').toUpperCase(),CW/2,by);ctx.globalAlpha=1;by+=24;
+
+  // Separator — tapered lines + glowing diamond
+  const sm=CW/2,sepY=by+10;
+  const sg1=ctx.createLinearGradient(CW*.09,0,sm-13,0);
+  sg1.addColorStop(0,'transparent');sg1.addColorStop(1,T.sepColor);
+  const sg2=ctx.createLinearGradient(sm+13,0,CW*.91,0);
+  sg2.addColorStop(0,T.sepColor);sg2.addColorStop(1,'transparent');
+  ctx.lineWidth=.5;ctx.strokeStyle=sg1;
+  ctx.beginPath();ctx.moveTo(CW*.09,sepY);ctx.lineTo(sm-13,sepY);ctx.stroke();
+  ctx.strokeStyle=sg2;
+  ctx.beginPath();ctx.moveTo(sm+13,sepY);ctx.lineTo(CW*.91,sepY);ctx.stroke();
+  ctx.save();ctx.translate(sm,sepY);ctx.rotate(Math.PI/4);
+  ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=12;
+  ctx.fillRect(-4.5,-4.5,9,9);ctx.restore();
+  by+=34;
+
+  // Bio — tapered rules + italic text
+  const bioRuleG=ctx.createLinearGradient(CW*.1,0,CW*.9,0);
+  bioRuleG.addColorStop(0,'transparent');bioRuleG.addColorStop(.5,T.bioBorder);bioRuleG.addColorStop(1,'transparent');
+  ctx.strokeStyle=bioRuleG;ctx.lineWidth=.5;
+  ctx.beginPath();ctx.moveTo(CW*.1,by);ctx.lineTo(CW*.9,by);ctx.stroke();by+=14;
+  ctx.font='italic 15px "Cormorant Garamond",serif';
+  ctx.fillStyle=T.bioColor;ctx.textAlign='center';ctx.textBaseline='top';
+  for(let i=0;i<bioLines.length;i++)ctx.fillText(bioLines[i],CW/2,by+i*BLH);
+  by+=bioLines.length*BLH+14;
+  ctx.strokeStyle=bioRuleG;ctx.lineWidth=.5;
+  ctx.beginPath();ctx.moveTo(CW*.1,by);ctx.lineTo(CW*.9,by);ctx.stroke();by+=20;
+
+  // Pills
+  if(pills.length){
+    ctx.font='600 12px "Rajdhani",sans-serif';
+    const pWs=pills.map(v=>ctx.measureText(v).width+44);
+    const totW=pWs.reduce((a,b)=>a+b,0)+(pills.length-1)*8;
+    let px=CW/2-totW/2;const pH=28;
+    pills.forEach((v)=>{
+      const pw=pWs[pills.indexOf(v)];
+      // shadow
+      rrect(ctx,px,by+2,pw,pH,14);ctx.fillStyle='rgba(0,0,0,.14)';ctx.fill();
+      // pill
+      rrect(ctx,px,by,pw,pH,14);ctx.fillStyle=T.pillBg;ctx.fill();
+      ctx.strokeStyle=T.pillBorder;ctx.lineWidth=.6;ctx.stroke();
+      // glow dot
+      ctx.beginPath();ctx.arc(px+16,by+pH/2,3.5,0,Math.PI*2);
+      ctx.fillStyle=accent;ctx.shadowColor=accent;ctx.shadowBlur=7;ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=T.pillColor;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(v,px+pw/2+6,by+pH/2);px+=pw+8;
+    });
+    by+=pH+8;
+  }
+
+  // Footer strip
+  const fy=CARDH-FOOTH;
+  const footLineG=ctx.createLinearGradient(0,0,CW,0);
+  footLineG.addColorStop(0,'transparent');footLineG.addColorStop(.5,accent+'50');footLineG.addColorStop(1,'transparent');
+  ctx.strokeStyle=footLineG;ctx.lineWidth=.5;
+  ctx.beginPath();ctx.moveTo(0,fy);ctx.lineTo(CW,fy);ctx.stroke();
+  const ffg=ctx.createLinearGradient(0,fy,CW,fy+FOOTH);
+  ffg.addColorStop(0,accentDark+'E0');ffg.addColorStop(.5,T.cardBg+'BB');ffg.addColorStop(1,accentDark+'E0');
+  ctx.fillStyle=ffg;ctx.fillRect(0,fy,CW,FOOTH);
+  ctx.font='600 8px "Cinzel",serif';
+  ctx.fillStyle=accent;ctx.globalAlpha=T.footTxtOpacity;
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const allLabels=getRoles().map(rx=>rx.c.label).join(' · ');
+  ctx.fillText('XOXO  ·  '+allLabels,CW/2,fy+FOOTH/2);
+  ctx.globalAlpha=1;
+
+  ctx.restore();
+  return canvas;
+}
+
+async function downloadCard(){
+  try{
+    const canvas=await renderCard();
+    const a=document.createElement('a');
+    a.href=canvas.toDataURL('image/png');
+    const n=document.getElementById('fName').value.trim()||'xoxo';
+    a.download='xoxo-'+n.toLowerCase().replace(/\s+/g,'-')+'-card.png';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+  }catch(e){alert('Failed: '+e.message);}
+}
+
+function openWH(){document.getElementById('whSt').textContent='';document.getElementById('whSt').className='wh-st';document.getElementById('whOv').classList.add('on');}
+function closeWH(){document.getElementById('whOv').classList.remove('on');}
+
+async function postToDiscord(){
+  const url=document.getElementById('whUrl').value.trim();
+  if(!url){const s=document.getElementById('whSt');s.className='wh-st err';s.textContent='Enter a webhook URL.';return;}
+  const btn=document.getElementById('whBtn'),st=document.getElementById('whSt');
+  btn.disabled=true;st.className='wh-st wait';st.textContent='Rendering card...';
+  try{
+    const canvas=await renderCard();
+    st.textContent='Sending...';
+    canvas.toBlob(async blob=>{
+      const name=document.getElementById('fName').value.trim()||'XOXO Member';
+      const dept=document.getElementById('fDept').value;
+      const c=dc(dept);
+      const isCustom=dept==='CUSTOM';
+      const customJob=document.getElementById('fCustomJob').value.trim();
+      const label=isCustom?(customJob||'Custom'):c.label;
+      const mentionId=document.getElementById('whMention').value.trim().replace(/\D/g,'');
+      const extra=document.getElementById('whMsg').value.trim();
+      // Build message — @mention if ID provided
+      let msg='';
+      if(mentionId) msg+=`<@${mentionId}> `;
+      msg+=`${c.emoji} **${name}** — ${label} on **XOXO Roleplay**`;
+      if(extra) msg+=`\n${extra}`;
+      const fd=new FormData();
+      fd.append('payload_json',JSON.stringify({username:'XOXO Roleplay',content:msg}));
+      fd.append('file',blob,'xoxo-city-card.png');
+      try{
+        const resp=await fetch(url,{method:'POST',body:fd});
+        if(resp.ok){st.className='wh-st ok';st.textContent='Posted to Discord!';}
+        else{st.className='wh-st err';st.textContent='Discord error: '+resp.status;}
+      }catch(e){st.className='wh-st err';st.textContent=e.message;}
+      btn.disabled=false;
+    },'image/png');
+  }catch(e){st.className='wh-st err';st.textContent='Failed: '+e.message;btn.disabled=false;}
+}
+
+buildThemeSwatches();
+update();
+</script>
+</body>
+</html>
